@@ -45,14 +45,15 @@ type_run() {
 # A vim drawn on the screen, so the demo doesn't need vim installed.
 edit_contract() {
   type_command vim "$contract"
-  awk 'NR >= 13 && NR <= 20 { printf "%3d %s\n", NR, $0 }' "$contract"
-  printf ' 21 '
-  type_line '      status:'
-  printf ' 22 '
-  type_line '        type: string'
-  awk 'NR >= 21 && NR <= 22 { printf "%3d %s\n", NR + 2, $0 }' "$contract"
+  awk 'NR >= 31 && NR <= 37 { printf "%3d %s\n", NR, $0 }' "$contract"
+  printf ' 38 '
+  type_line '        status: { type: string }'
+  awk 'NR >= 38 && NR <= 41 { printf "%3d %s\n", NR + 1, $0 }' "$contract"
+  printf ' 43 '
+  type_line '        - status'
+  awk 'NR == 42 { printf "%3d %s\n", NR + 2, $0 }' "$contract"
   type_line ':wq'
-  awk 'NR == 21 { print "      status:"; print "        type: string" } { print }' "$proposed" >"$contract"
+  awk 'NR == 38 { print "        status: { type: string }" } NR == 42 { print "        - status" } { print }' "$proposed" >"$contract"
 }
 
 step 1 'Start the broker'

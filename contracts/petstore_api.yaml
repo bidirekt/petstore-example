@@ -1,29 +1,50 @@
-provides:
-  rest:
-    /pets/*:
-      get:
-        responses:
-          200: Pet
-    /pets:
-      post:
-        request: NewPet
-        responses:
-          201: Pet
-
-schemas:
-  Pet:
-    type: object
-    properties:
-      petId:
-        type: integer
-      name:
-        type: string
-      weight:
-        type: float
-  NewPet:
-    type: object
-    properties:
-      name:
-        type: string
-      ownerId:
-        type: integer
+openapi: 3.1.0
+info:
+  title: petstore_api
+  version: 2.0.0
+paths:
+  /pets/{petId}:
+    get:
+      parameters:
+        - name: petId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: The pet
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pet' }
+  /pets:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewPet' }
+      responses:
+        '201':
+          description: The created pet
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pet' }
+components:
+  schemas:
+    Pet:
+      type: object
+      properties:
+        petId: { type: integer }
+        name: { type: string }
+        weight: { type: number, format: float }
+      required:
+        - petId
+        - name
+        - weight
+    NewPet:
+      type: object
+      properties:
+        name: { type: string }
+        ownerId: { type: integer }
+      required:
+        - name
+        - ownerId
