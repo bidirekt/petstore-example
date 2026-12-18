@@ -2,7 +2,7 @@
 
 [![e2e](https://img.shields.io/github/actions/workflow/status/bidirekt/petstore-example/e2e.yml?branch=main&label=e2e)](https://github.com/bidirekt/petstore-example/actions/workflows/e2e.yml) [![License](https://img.shields.io/github/license/bidirekt/petstore-example)](LICENSE)
 
-A Bidirekt broker with two participants deployed to `production`: `petstore_api`, the provider, and `petstore_web`, its consumer, which reads `Pet.status`. `contracts/petstore_api.yaml` is a proposed change to `petstore_api` that drops `status`, and the check shows that it would break `petstore_web`. It only needs Docker.
+A Bidirekt broker with two participants deployed to `production`: `petstore_api`, the provider, and `petstore_web`, its consumer, which reads `Pet.status`. `petstore_api` publishes an OpenAPI 3.1 document and `petstore_web` a Bidirekt contract. `contracts/petstore_api.yaml` is a proposed change to `petstore_api` that drops `status`, and the check shows that it would break `petstore_web`. It only needs Docker.
 
 ```
 ./demo.sh
@@ -16,7 +16,7 @@ Without cloning this repo, `curl -sL bidirekt.com/demo | sh` downloads it and ru
 2. **Set up what is in production**: creates `production`, `petstore_api` and `petstore_web`, publishes `1.0.0` of each from `deployed/` and records both as deployed to `production`.
 3. **Publish the proposed change**: publishes `contracts/petstore_api.yaml` as `petstore_api 2.0.0`.
 4. **Check it**: `can-i-deploy` says `2.0.0` cannot be deployed.
-5. **Fix the contract**: puts `status` back under `Pet`, publishes `3.0.0` and checks it again.
+5. **Fix the contract**: puts `status` back in the `properties` and `required` of `Pet`, publishes `3.0.0` and checks it again.
 6. **Clean up**: `docker compose down -v` removes the containers and the broker's data.
 
 In step 4, `can-i-deploy` answers:
@@ -50,7 +50,7 @@ When `demo.sh` ends, `contracts/petstore_api.yaml` goes back to the proposed cha
 |---|---|
 | `demo.sh` | runs the demo |
 | `deployed/` | the contracts of `petstore_api 1.0.0` and `petstore_web 1.0.0`, deployed to `production` by `demo.sh` |
-| `contracts/petstore_api.yaml` | the proposed change to `petstore_api`, published as `2.0.0` by `demo.sh` |
+| `contracts/petstore_api.yaml` | the proposed change to `petstore_api`'s OpenAPI document, published as `2.0.0` by `demo.sh` |
 | `bidirekt` | runs the `bidirekt` CLI in a container next to the broker |
 | `setup.sh` | creates an admin and an API key in a container next to the broker, run by `demo.sh` |
 | `compose.yaml` | Postgres, the broker, the `bidirekt` CLI image and the curl image `setup.sh` runs in |
